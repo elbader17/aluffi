@@ -1,0 +1,158 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id                  Int                 @id @default(autoincrement())
+  email               String              @unique
+  name                String?
+  password            String
+  role                Role                @default(PRODUCTOR)
+  lotes               Lote[]
+  puntosDeVentaCreados PuntoDeVenta[]
+  descuentosObtenidos DescuentoObtenido[]
+  canjes              Canje[]
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+}
+
+enum Role {
+  PRODUCTOR
+  OPERADOR
+  ADMIN
+}
+
+model PuntoDeVenta {
+  id          Int      @id @default(autoincrement())
+  nombre      String   @unique
+  direccion   String
+  cuit        String?
+  latitud     Float?
+  longitud    Float?
+  estado      PuntoDeVentaEstado @default(PENDIENTE)
+  creadoPor   User?    @relation(fields: [creadoPorId], references: [id])
+  creadoPorId Int?
+  lotes       Lote[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+enum PuntoDeVentaEstado {
+  PENDIENTE
+  APROBADO
+}
+
+enum LoteEstado {
+  CREADO
+  APROBADO
+  RECHAZADO
+  CANJEADO
+}
+
+model Lote {
+  id                  Int                 @id @default(autoincrement())
+  productor           User                @relation(fields: [productorId], references: [id])
+  productorId         Int
+  puntoDeCompra       PuntoDeVenta        @relation(fields: [puntoDeCompraId], references: [id])
+  puntoDeCompraId     Int
+  envases             Envase[]
+  token               Token?
+  descuentosGenerados DescuentoObtenido[]
+  estado              LoteEstado          @default(CREADO)
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+}
+
+model Producto {
+  id              Int              @id @default(autoincrement())
+  nombre          String           @unique
+  descripcion     String?
+  envases         Envase[]
+  descuentoConfig DescuentoConfig?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+}
+
+model Envase {
+  id                Int      @id @default(autoincrement())
+  lote              Lote     @relation(fields: [loteId], references: [id])
+  loteId            Int
+  producto          Producto @relation(fields: [productoId], references: [id])
+  productoId        Int
+  cantidad          Int
+  cantidadCorregida Int?
+  loteNumero        String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model Token {
+  id        Int      @id @default(autoincrement())
+  token     String   @unique
+  lote      Lote     @relation(fields: [loteId], references: [id])
+  loteId    Int      @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+// --- NUEVOS MODELOS PARA DESCUENTOS ---
+
+enum DescuentoTipo {
+  PORCENTAJE
+  UNITARIO
+}
+
+model DescuentoConfig {
+  id         Int           @id @default(autoincrement())
+  producto   Producto      @relation(fields: [productoId], references: [id])
+  productoId Int           @unique
+  tipo       DescuentoTipo
+  monto      Float
+  activo     Boolean       @default(true)
+  descuentos DescuentoObtenido[]
+}
+
+enum DescuentoEstado {
+  DISPONIBLE
+  CANJEADO
+  CANCELADO
+}
+
+model DescuentoObtenido {
+  id             Int             @id @default(autoincrement())
+  productor      User            @relation(fields: [productorId], references: [id])
+  productorId    Int
+  config         DescuentoConfig @relation(fields: [configId], references: [id])
+  configId       Int
+  loteDeOrigen   Lote            @relation(fields: [loteDeOrigenId], references: [id])
+  loteDeOrigenId Int
+  estado         DescuentoEstado @default(DISPONIBLE)
+  canje          Canje?          @relation(fields: [canjeId], references: [id])
+  canjeId        Int?
+  createdAt      DateTime        @default(now())
+}
+
+enum CanjeEstado {
+  PENDIENTE
+  COMPLETADO
+  CANCELADO
+}
+
+model Canje {
+  id          Int                 @id @default(autoincrement())
+  productor   User                @relation(fields: [productorId], references: [id])
+  productorId Int
+  token       String              @unique
+  expiresAt   DateTime
+  estado      CanjeEstado         @default(PENDIENTE)
+  descuentos  DescuentoObtenido[]
+  createdAt   DateTime            @default(now())
+}

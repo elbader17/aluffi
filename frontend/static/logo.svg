@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <path d="M50,5 a45,45 0 1,0 0,90 a45,45 0 1,0 0,-90" fill="#2E7D32"/>
+  <path d="M40,30 Q50,20 60,30 Q70,40 60,50 L40,70 L20,50 L30,40 Z" fill="#FFFFFF"/>
+  <path d="M70,60 l15,10 l-10,15 l-15,-10 Z" fill="#FFA000"/>
+  <path d="M65,75 l10,15 l-15,0 l-10,-15 Z" fill="#FFA000"/>
+  <path d="M80,70 l15,-10 l0,-15 l-15,10 Z" fill="#FFA000"/>
+</svg>
